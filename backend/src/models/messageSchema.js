@@ -7,4 +7,4 @@ const messageSchema = mongoose.Schema({
   createdAt: {type:Date default:Date.now}
 });
 
-export const User = mongoose.model(User, userSchema);
+export const Message = mongoose.model(Message, messageSchema);
