@@ -8,9 +8,13 @@ export const register = async (req, res) => {
     const { name, email, password } = req.body;
     const hashed = await bcrypt.hash(password, 10);
     const user = await User.create({ name, email, password: hashed });
-    const token = jwt.sign({ UserId: User._id }, process.env.JWT_SECRET, {
-      expiresIn: "7d",
-    });
+    const token = jwt.sign(
+      { id: user._id, username: user.name, email: user.email },
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "7d",
+      },
+    );
 
     res.json({ name: name, email: email, token });
   } catch (error) {
@@ -28,9 +32,13 @@ export const login = async (req, res) => {
     }
     const success = await bcrypt.compare(password, user.password);
     if (success) {
-      const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET, {
-        expiresIn: "7d",
-      });
+      const token = jwt.sign(
+        { id: user._id, username: user.name, email: user.email },
+        process.env.JWT_SECRET,
+        {
+          expiresIn: "7d",
+        },
+      );
       res.json({ name: user.name, email, token });
     } else {
       return res.status(401).json({ error: "wrong id or password" });
