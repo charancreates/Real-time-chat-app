@@ -1,6 +1,7 @@
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
+import socket from "../socket";
 export function Login() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ email: "", password: "" });
@@ -9,6 +10,8 @@ export function Login() {
     try {
       const res = await axios.post("http://localhost:3000/auth/login", form);
       localStorage.setItem("token", res.data.token);
+      socket.auth.token = res.data.token;
+      socket.disconnect().connect();
       setForm({ email: "", password: "" });
       navigate("/chat");
     } catch (error) {
@@ -48,7 +51,7 @@ export function Login() {
       </form>
 
       <Link to="/register" className="mt-4 text-gray-400">
-        New user? login
+        New user? Register
       </Link>
     </div>
   );

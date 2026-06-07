@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 import { useNavigate, Link } from "react-router-dom";
+import socket from "../socket";
 export default function Register() {
   const navigate = useNavigate();
   const [form, setForm] = useState({ name: "", email: "", password: "" });
@@ -9,6 +10,8 @@ export default function Register() {
     try {
       const res = await axios.post("http://localhost:3000/auth/register", form);
       localStorage.setItem("token", res.data.token);
+      socket.auth.token = res.data.token;
+      socket.disconnect().connect();
       console.log("Backend response:", res.data);
       setForm({ name: "", email: "", password: "" });
       navigate("/chat");

@@ -43,12 +43,16 @@ io.on("connection", (socket) => {
       room: data.room,
       user: socket.user.id,
     });
-    io.to(data.room).emit("message", data.text);
+    io.to(data.room).emit("message", {
+      text: data.text,
+      username: socket.user.username,
+    });
   });
   socket.on("join", async (room) => {
     socket.join(room);
     onlineUsers[socket.id] = { username: socket.user.username, room };
     const messages = await Message.find({ room })
+      .populate("user", "name")
       .sort({ createdAt: -1 })
       .limit(20);
     console.log(Object.values(onlineUsers));
@@ -70,8 +74,8 @@ io.on("connection", (socket) => {
   });
 });
 
-app.use(logger);
 app.use(express.json());
+app.use(logger);
 
 async function ConnectDB() {
   try {
